@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0c0f">
+<title>Amigo Secreto</title>
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="preload" href="/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/GeistMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <a href="/" class="marca" id="marca" aria-label="Amigo Secreto, início">
+      <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect class="marca-tile" width="64" height="64" rx="8"/><path class="marca-tilde" d="M39.56 40.79Q36.76 40.79 34.67 39.85Q32.58 38.9 30.48 36.77Q29.03 35.22 28.21 34.51Q27.38 33.79 26.79 33.58Q26.21 33.37 25.47 33.37Q23.75 33.37 22.87 35.15Q22 36.92 22 40.37H10.88Q10.88 32.4 14.5 27.8Q18.13 23.21 24.5 23.21Q27.36 23.21 29.54 24.26Q31.72 25.31 33.82 27.48Q35.61 29.43 36.56 30.03Q37.5 30.63 38.63 30.63Q40.42 30.63 41.25 28.88Q42.08 27.14 42.08 23.63H53.12Q53.12 31.68 49.5 36.23Q45.87 40.79 39.56 40.79Z"/></svg>
+      <span class="wordmark">amigo<span class="wordmark-tld">.dbrandao.me</span></span>
+    </a>
+    <span class="estado" id="topo-dir">sorteio entre amigos</span>
+  </header>
+
+  <main>
+    <!-- Início -->
+    <section id="v-inicio" hidden>
+      <p class="prompt" aria-hidden="true"><b>~ $</b> amigo-secreto --novo</p>
+      <p class="lede">Sorteie o amigo secreto sem papelzinho.</p>
+      <p class="intro">Crie a sala e mande o link para a turma. Cada um entra pelo celular e, quando todos estiverem lá, você sorteia.</p>
+
+      <form id="f-criar" class="cartao" autocomplete="off">
+        <label for="c-sala">Nome da sala</label>
+        <input id="c-sala" maxlength="40" placeholder="Natal da família">
+        <label for="c-nome">Seu nome</label>
+        <input id="c-nome" maxlength="40" required placeholder="Como vão te chamar">
+        <div class="err" id="c-err" aria-live="polite"></div>
+        <button class="primary">Criar sala</button>
+      </form>
+
+      <form id="f-codigo" class="cartao" autocomplete="off">
+        <label for="e-codigo">Já tem uma sala? Digite o código</label>
+        <div class="linha">
+          <input id="e-codigo" class="mono" maxlength="6" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
+          <button>Entrar</button>
+        </div>
+        <p class="nota">Serve também para entrar na sua sala por outro aparelho.</p>
+        <div class="err" id="e-err" aria-live="polite"></div>
+      </form>
+
+      <div id="minhas" hidden>
+        <h2>suas salas</h2>
+        <ul id="minhas-lista" class="lista"></ul>
+      </div>
+    </section>
+
+    <!-- Entrar na sala (ou voltar nela por outro aparelho) -->
+    <section id="v-entrar" hidden>
+      <p class="rotulo mono" id="en-codigo"></p>
+      <h1 class="grande"><span class="reveal" id="en-sala"></span></h1>
+      <p class="intro" id="en-qtd"></p>
+
+      <form id="f-entrar" class="cartao" autocomplete="off">
+        <label for="en-nome">Seu nome</label>
+        <input id="en-nome" maxlength="40" required placeholder="Como vão te chamar">
+        <div class="err" id="en-err" aria-live="polite"></div>
+        <button class="primary">Entrar na sala</button>
+        <p class="nota">Já entrou por outro aparelho? Digite o mesmo nome.</p>
+      </form>
+
+      <form id="f-pin" class="cartao" autocomplete="off" hidden>
+        <p class="aviso" id="pin-msg"></p>
+        <label for="pin-nome">Seu nome</label>
+        <input id="pin-nome" maxlength="40" required>
+        <label for="pin">Código de 4 números</label>
+        <input id="pin" class="mono pin-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="one-time-code" placeholder="0000">
+        <p class="nota">Está no aparelho onde você entrou primeiro, em "Usar em outro aparelho".</p>
+        <div class="err" id="pin-err" aria-live="polite"></div>
+        <button class="primary">Entrar</button>
+        <button type="button" class="link" id="pin-voltar">Não sou eu, usar outro nome</button>
+      </form>
+    </section>
+
+    <!-- Sala (esperando o sorteio) -->
+    <section id="v-sala" hidden>
+      <p class="rotulo mono" id="s-codigo"></p>
+      <h1 class="grande"><span class="reveal" id="s-nome"></span></h1>
+      <p class="intro" id="s-eu"></p>
+
+      <div class="linha acoes">
+        <button id="s-copiar" class="grow">Copiar link da sala</button>
+        <a id="s-wa" class="btn" target="_blank" rel="noopener">WhatsApp ↗</a>
+      </div>
+
+      <h2>na sala <span id="s-qtd" class="muted"></span></h2>
+      <ul id="s-lista" class="lista"></ul>
+
+      <div id="s-admin" hidden>
+        <div class="err" id="s-err" aria-live="polite"></div>
+        <button class="primary" id="s-sortear">Sortear</button>
+      </div>
+      <p class="status" id="s-espera" hidden><span class="ponto" aria-hidden="true"></span>Esperando quem criou a sala sortear. Esta tela atualiza sozinha.</p>
+      <button class="link perigo" id="s-sair" hidden>Sair da sala</button>
+    </section>
+
+    <!-- Resultado -->
+    <section id="v-resultado" hidden>
+      <p class="rotulo" id="r-sala"></p>
+      <h1 class="titulo" id="r-ola"></h1>
+      <div id="r-antes">
+        <p class="intro">O sorteio foi feito. Confira sozinho.</p>
+        <button class="segurar" id="r-revelar" type="button">
+          <span class="carga" aria-hidden="true"></span>
+          <span class="segurar-rotulo">Segure para revelar</span>
+        </button>
+        <p class="nota" id="r-dica">Segure o botão até a barra encher.</p>
+      </div>
+      <div id="r-rolando" hidden aria-hidden="true">
+        <p class="intro">Sorteando…</p>
+        <p class="grande enorme roleta" id="r-roleta"></p>
+      </div>
+      <div id="r-depois" hidden>
+        <p class="intro">Você tirou</p>
+        <p class="grande enorme"><span class="reveal" id="r-tirou"></span></p>
+        <p class="nota">Guarde segredo.</p>
+        <button class="link" id="r-esconder">Esconder</button>
+      </div>
+    </section>
+
+    <!-- Erro -->
+    <section id="v-erro" hidden>
+      <h1 class="titulo" id="x-titulo">Sala não encontrada</h1>
+      <p class="intro" id="x-msg">Confira o código ou peça o link de novo.</p>
+      <a href="/" class="btn">Início</a>
+    </section>
+
+    <!-- Usar em outro aparelho: qualquer pessoa já identificada -->
+    <section id="outro" class="painel" hidden>
+      <details class="organizar">
+        <summary>Usar em outro aparelho</summary>
+        <p class="nota">No outro celular ou computador, abra o link da sala, digite <strong id="o-meunome"></strong> e este código:</p>
+        <p class="pin mono" id="o-pin"></p>
+        <p class="nota">Ou mande para você mesmo o seu link pessoal. Ele abre a sala já como você, então não passe para ninguém.</p>
+        <button id="s-pessoal">Copiar meu link pessoal</button>
+      </details>
+    </section>
+
+    <!-- Organizar: só para quem criou a sala -->
+    <section id="organizar" class="painel" hidden>
+      <details id="organizar-det" class="organizar">
+        <summary>Organizar sala</summary>
+
+        <form id="f-renomear" autocomplete="off">
+          <label for="o-nome">Nome da sala</label>
+          <div class="linha">
+            <input id="o-nome" maxlength="40" required>
+            <button>Salvar</button>
+          </div>
+          <div class="err" id="o-err" aria-live="polite"></div>
+        </form>
+
+        <div class="bloco-org" id="o-refazer-bloco" hidden>
+          <p class="titulo-org">Refazer sorteio</p>
+          <p class="nota">Desfaz o resultado e reabre a sala. Útil se alguém ficou de fora.</p>
+          <button id="o-refazer">Refazer sorteio</button>
+        </div>
+
+        <div class="bloco-org">
+          <p class="titulo-org">Excluir sala</p>
+          <p class="nota">Apaga a sala e o sorteio para todo mundo.</p>
+          <button class="perigo" id="o-excluir">Excluir sala</button>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>amigo.dbrandao.me</span>
+    <span>sem cadastro · sem anúncio</span>
+  </footer>
+</div>
+</body>
+</html>

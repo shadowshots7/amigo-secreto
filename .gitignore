@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dados/
+*.db
+*.db-wal
+*.db-shm
+_versoes/
+*.local.md
